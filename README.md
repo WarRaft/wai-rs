@@ -57,3 +57,46 @@ through it byte for byte as well.
 `tests/blizzard`: Blizzard's two `.wai` and the scripts World Editor 1.26
 exported of them (`.ai`, CRLF: kept as they are, `.gitattributes`), for
 the script this crate is to make.
+
+## The script
+
+`script::script(&ai, &words, date)`: the `.ai` World Editor's AI Editor
+exports (JASS over `common.ai`), its template filled in line for line, CRLF
+line breaks; `script::Words::parse(trigger_data, ai_editor_data)` the
+functions' argument types and the presets' script text its conditions are
+written with. Byte for byte as World Editor 1.26 exported Blizzard's two,
+but the date (the ignored test `as_world_editor_exports_them`, `WC3_UI`).
+
+How the exports fill it in:
+
+- the conditions a global each, `gCond_<name>` (spaces `_`), set in
+  `UpdateConditions` to the test: `( a and b )`, `( a >= b )`, `( a + b )`
+  (comparisons, `OperatorInt`, `GetBooleanAnd`/`Or`), the AI editor's
+  spaces (`GetGold(  )`, `GetUnitGoldCost( 'obar' )`), an object's id in
+  quotes by its type (a `...code` type), presets as their script text;
+- the options' bits in `InitOptions`' order (Melee 0x1 `SetMeleeAI`,
+  Defend 0x8000, Random Paths 0x4000, Target Heroes 0x2, Repair 0x4, Heroes
+  Flee 0x8, Units Flee 0x10, Groups Flee 0x20, Mega Targets 0x40, Ignore
+  Injured 0x80, Take Items 0x100, Slow Chopping 0x200, Captain Changes
+  0x400, Smart Artillery 0x800); Remove Injuries 0x1000 in the attack loop,
+  Set Player Name 0x2000 in `main`;
+- `SetHero`: each order (1-3) every hero with its skills, hero h's list
+  for order o the `h * 3 + o`th;
+- build priorities: `SetBuildAll` with how many of that type in that town
+  so far, `hero_id`, `hero_id2`, `hero_id3` for the AI's heroes, a town
+  `-1` any, `mine + k` the current mine's k-th; an expansion
+  `BuildExpansion( base, mine building )`; side by side the same condition
+  one `if`;
+- harvest priorities: a number of workers, all (`allWood`) or all not
+  attacking (`allWood - awWood`, then only when more than 0);
+- the attack groups numbered the waves' in their order, then the minimum
+  forces'; a unit's quantity, or all (`GetUnitCountDone`) less its most when
+  that's given; the minimum forces in `HaveMinimumAttackers`; as many waves
+  as there are, the last repeated;
+- targets: a block of code each, the next one's comment after it, a block
+  of the same condition shared.
+
+Not in either export, made as the rest suggests: a target buying a goblin
+zeppelin (6), more than one order of the heroes (by chance:
+`GetRandomInt`), delays between waves (`AttackWaveDelay`), a town of an
+expansion (1-9), the Melee option off, Buy Items (taken as 0x10000).
