@@ -42,3 +42,18 @@ A condition's test is a condition function (`GetBooleanAnd`,
 the trigger editor's (`UI\TriggerData.txt`) and the AI editor's
 (`UI\AIEditorData.txt`'s `[AIFunctions]`, `functions`), which say how many
 parameters each takes.
+
+## The text form
+
+`text::to_text`, `text::from_text`: BNI, a `[wai]` section (the AI as a
+whole), then a section per condition, build and harvest priority, target,
+attack group and test player, in the file's order. A condition's test is a
+trigger's line (`wtg_rs::text::call_text`:
+`GetBooleanAnd(condition:OperatorCompareInteger(GetGold(), OperatorGreaterEq, "500"), ...)`);
+a priority's `condition` is the list's index, -1 none, -2 its own (its
+`test` after it); towns, workers and quantities signed. Blizzard's two go
+through it byte for byte as well.
+
+`tests/blizzard`: Blizzard's two `.wai` and the scripts World Editor 1.26
+exported of them (`.ai`, CRLF: kept as they are, `.gitattributes`), for
+the script this crate is to make.
