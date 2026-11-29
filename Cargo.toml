@@ -12,3 +12,4 @@ path = "src/lib.rs"
 [dependencies]
 parser-rs = { path = "../parser-rs" }
 wtg-rs = { path = "../wtg-rs" }
+bni-rs = { path = "../bni-rs" }

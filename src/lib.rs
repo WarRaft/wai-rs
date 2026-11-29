@@ -29,6 +29,8 @@
 //! (`UI\TriggerData.txt`) and the AI editor's (`UI\AIEditorData.txt`'s
 //! `[AIFunctions]`): how many parameters each takes is theirs to say.
 
+pub mod text;
+
 use parser_rs::bin::{BinResult, Rawcode, Reader, Writer};
 use wtg_rs::{Param, TriggerData};
 

@@ -3,11 +3,11 @@ use super::*;
 const TRIGGER_DATA: &str = "[TriggerConditions]\nOperatorCompareInteger=0,integer,ComparisonOperator,integer\n[TriggerCalls]\nOperatorInt=0,0,integer,integer\n";
 const AI_EDITOR_DATA: &str = "[AIFunctions]\nGetGold=1,0,integer\n";
 
-fn small() -> Ai {
+pub(crate) fn small() -> Ai {
     let param = |kind, value: &str| Param { kind, value: value.into(), has_call: 0, call: None, after_call: None, is_array: 0, index: None };
     let gold = Param {
         kind: 2,
-        value: String::new(),
+        value: "GetGold".into(),
         has_call: 1,
         call: Some(wtg_rs::Call { kind: 3, name: "GetGold".into(), has_params: 1, params: Vec::new() }),
         after_call: Some(0),
@@ -74,6 +74,11 @@ fn blizzards_written_back() {
         let bytes = std::fs::read(e.path()).unwrap();
         let ai = parse(&bytes, &data).unwrap_or_else(|err| panic!("{}: {err}", e.path().display()));
         assert_eq!(ai.to_bytes().unwrap(), bytes, "{}", e.path().display());
+        // And through the text form.
+        let text = text::to_text(&ai).unwrap();
+        let back = text::from_text(&text);
+        assert_eq!(back.errors, [], "{}", e.path().display());
+        assert_eq!(back.ai.unwrap().to_bytes().unwrap(), bytes, "{}: the text\n{text}", e.path().display());
         n += 1;
     }
     assert!(n > 0);
