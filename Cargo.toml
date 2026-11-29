@@ -1,0 +1,14 @@
+[package]
+name = "wai-rs"
+version = "0.1.0"
+edition = "2024"
+description = "Reader and writer for World Editor's AI files (.wai, war3map.wai): the AI Editor's heroes, build order, harvesting, targets and attack waves"
+license = "CC0-1.0"
+
+[lib]
+name = "wai_rs"
+path = "src/lib.rs"
+
+[dependencies]
+parser-rs = { path = "../parser-rs" }
+wtg-rs = { path = "../wtg-rs" }
