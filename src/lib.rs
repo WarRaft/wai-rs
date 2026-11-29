@@ -39,22 +39,39 @@ use wtg_rs::{Param, TriggerData};
 /// (`TriggerData.txt`) and the AI editor's (`AIEditorData.txt`'s
 /// `[AIFunctions]`, calls as `[TriggerCalls]`'s are).
 pub fn functions(trigger_data: &str, ai_editor_data: &str) -> TriggerData {
-    let mut text = trigger_data.to_string();
+    TriggerData::parse(&trigger_data_with_ai(trigger_data, ai_editor_data))
+}
+
+/// `text`'s section `from` (its lines) as a section `to` after it.
+fn section_as(text: &str, from: &str, to: &str) -> String {
     let mut on = false;
-    let mut calls = String::from("\n[TriggerCalls]\n");
-    for line in parser_rs::lines::lines(ai_editor_data) {
+    let mut out = format!("\n[{to}]\n");
+    for line in parser_rs::lines::lines(text) {
         let t = line.trim();
         if t.starts_with('[') {
-            on = t.eq_ignore_ascii_case("[AIFunctions]");
+            on = t.eq_ignore_ascii_case(&format!("[{from}]"));
             continue;
         }
         if on {
-            calls += line;
-            calls.push('\n');
+            out += line;
+            out.push('\n');
         }
     }
-    text += &calls;
-    TriggerData::parse(&text)
+    out
+}
+
+/// The trigger editor's data with the AI editor's functions among its
+/// calls (`[AIFunctions]` as `[TriggerCalls]`): what the AI editor's
+/// conditions are read, shown and edited with.
+pub fn trigger_data_with_ai(trigger_data: &str, ai_editor_data: &str) -> String {
+    trigger_data.to_string() + &section_as(ai_editor_data, "AIFunctions", "TriggerCalls")
+}
+
+/// The trigger editor's strings with the AI editor's functions' phrases
+/// among its calls' (`TriggerStrings.txt`'s `[AIFunctionStrings]` as
+/// `[TriggerCallStrings]`).
+pub fn trigger_strings_with_ai(trigger_strings: &str) -> String {
+    trigger_strings.to_string() + &section_as(trigger_strings, "AIFunctionStrings", "TriggerCallStrings")
 }
 
 /// A condition: one of the list's (`index`, `name`), or one a priority
